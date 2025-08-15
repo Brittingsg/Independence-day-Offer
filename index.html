@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Independence Day - Spin & Win Big!</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #FF9933, #FFFFFF, #138808);
+            color: #333;
+            text-align: center;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 450px;
+            width: 100%;
+        }
+        h1 {
+            color: #000080;
+            margin-top: 0;
+            font-size: 1.8em;
+        }
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 30px auto;
+        }
+        .wheel-pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 30px solid #d9534f;
+            z-index: 10;
+        }
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid #000080;
+            position: relative;
+            overflow: hidden;
+            transition: transform 6s cubic-bezier(0.1, 0.5, 0.2, 1);
+            background: conic-gradient(#FF9933 0deg 60deg, #138808 60deg 120deg, #FFFFFF 120deg 180deg, #FF9933 180deg 240deg, #138808 240deg 300deg, #FFFFFF 300deg 360deg);
+        }
+        .segment-label {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            top: 0;
+            left: 25%;
+            transform-origin: center bottom;
+            text-align: center;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            color: #000;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .segment-label span { padding-top: 20px; }
+        .segment-label:nth-child(1) { transform: rotate(30deg); }
+        .segment-label:nth-child(2) { transform: rotate(90deg); }
+        .segment-label:nth-child(3) { transform: rotate(150deg); }
+        .segment-label:nth-child(4) { transform: rotate(210deg); }
+        .segment-label:nth-child(5) { transform: rotate(270deg); }
+        .segment-label:nth-child(6) { transform: rotate(330deg); }
+        #spin-btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        #spin-btn:disabled { background: #aaa; cursor: not-allowed; box-shadow: none; }
+        #spin-btn:hover:not(:disabled) { transform: scale(1.05); }
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7);
+            display: none; justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal-content {
+            background: white; padding: 30px; border-radius: 15px; width: 90%; max-width: 400px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3); animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        
+        /* === NEW CSS FOR SHARE BUTTONS === */
+        #share-buttons-container {
+            display: none; /* Initially hidden */
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .share-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .share-btn:hover { opacity: 0.9; }
+        #whatsapp-share-btn { background-color: #25D366; }
+        #facebook-share-btn { background-color: #1877F2; }
+        #telegram-share-btn { background-color: #0088cc; }
+        .share-btn img { width: 20px; height: 20px; }
+        /* === END OF NEW CSS === */
+
+        #reward-code { margin-top: 20px; }
+        .coupon-box {
+            border: 2px dashed #000080; padding: 15px; font-size: 18px; font-weight: bold;
+            background: #e0f2fe; color: #0c4a6e; border-radius: 8px; cursor: pointer; transition: background-color 0.3s;
+        }
+        .coupon-box:hover { background-color: #bae6fd; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <h1>Independence Day Mega Offer 🇮🇳</h1>
+        <p>Spin the wheel to win exciting rewards!</p>
+        <div class="wheel-container">
+            <div class="wheel-pointer"></div>
+            <div class="wheel" id="spin-wheel">
+                <div class="segment-label"><span>₹10,000</span></div>
+                <div class="segment-label"><span>Unlucky</span></div>
+                <div class="segment-label"><span>Spin Again</span></div>
+                <div class="segment-label"><span>84 Days Jio</span></div>
+                <div class="segment-label"><span>₹500</span></div>
+                <div class="segment-label"><span>₹2000</span></div>
+            </div>
+        </div>
+        <button id="spin-btn">SPIN NOW!</button>
+    </div>
+
+    <div id="result-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 id="modal-title">Congratulations!</h2>
+            <p>You've won: <strong id="prize-name"></strong></p>
+            <p class="claim-instruction">Share with your friends to claim your reward!</p>
+            
+            <!-- === NEW HTML FOR SHARE BUTTONS === -->
+            <div id="share-buttons-container">
+                <button class="share-btn" id="whatsapp-share-btn">
+                    <img src="https://static.whatsapp.net/rsrc.php/v3/y7/r/DSxOAUB0raA.png" alt="WhatsApp Icon">
+                    Share on WhatsApp
+                </button>
+                <button class="share-btn" id="facebook-share-btn">Share on Facebook</button>
+                <button class="share-btn" id="telegram-share-btn">Share on Telegram</button>
+            </div>
+            <!-- === END OF NEW HTML === -->
+
+            <div id="reward-code" class="hidden">
+                <p id="reward-message">Thank you for sharing! Here is your reward:</p>
+                <div class="coupon-box" id="coupon-code">CLAIM-INSTRUCTION</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const wheel = document.getElementById('spin-wheel');
+            const spinBtn = document.getElementById('spin-btn');
+            const modal = document.getElementById('result-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const prizeNameEl = document.getElementById('prize-name');
+            const claimInstruction = document.querySelector('.claim-instruction');
+            const rewardCodeEl = document.getElementById('reward-code');
+            const couponCodeEl = document.getElementById('coupon-code');
+            const rewardMessage = document.getElementById('reward-message');
+
+            // === NEW JS REFERENCES FOR SHARE BUTTONS ===
+            const shareButtonsContainer = document.getElementById('share-buttons-container');
+            const whatsappBtn = document.getElementById('whatsapp-share-btn');
+            const facebookBtn = document.getElementById('facebook-share-btn');
+            const telegramBtn = document.getElementById('telegram-share-btn');
+            
+            const segments = [
+                { label: '₹10,000', fullName: '₹10,000 Cash Prize', code: 'CLAIM10K', weight: 1 },
+                { label: 'Unlucky', fullName: 'Unlucky', code: 'UNLUCKY', weight: 30 },
+                { label: 'Spin Again', fullName: 'Another Spin', code: 'SPINAGAIN', weight: 40 },
+                { label: '84 Days Jio', fullName: '84 Days Free Jio Recharge', code: 'CLAIMJIO', weight: 4 },
+                { label: '₹500', fullName: '₹500 Cash Prize', code: 'CLAIM500', weight: 15 },
+                { label: '₹2000', fullName: '₹2000 Cash Prize', code: 'CLAIM2000', weight: 10 }
+            ];
+
+            const segmentCount = segments.length;
+            const segmentAngle = 360 / segmentCount;
+            let isSpinning = false;
+
+            function getWeightedWinner() {
+                const totalWeight = segments.reduce((sum, seg) => sum + seg.weight, 0);
+                const randomNum = Math.random() * totalWeight;
+                let weightSum = 0;
+                for (let i = 0; i < segments.length; i++) {
+                    weightSum += segments[i].weight;
+                    if (randomNum <= weightSum) return { winner: segments[i], index: i };
+                }
+            }
+
+            spinBtn.addEventListener('click', () => {
+                if (isSpinning) return;
+                isSpinning = true;
+                spinBtn.disabled = true;
+                spinBtn.textContent = 'SPINNING...';
+
+                const { winner, index } = getWeightedWinner();
+                const randomOffset = (Math.random() - 0.5) * (segmentAngle * 0.8);
+                const targetAngle = (index * segmentAngle) + (segmentAngle / 2) + randomOffset;
+                const fullRotations = 360 * 6;
+                const finalRotation = fullRotations - targetAngle;
+                
+                wheel.style.transform = `rotate(${finalRotation}deg)`;
+
+                setTimeout(() => {
+                    displayResult(winner);
+                    isSpinning = false;
+                }, 6000);
+            });
+            
+            function displayResult(winningPrize) {
+                prizeNameEl.textContent = winningPrize.fullName || winningPrize.label;
+
+                if (winningPrize.code === 'UNLUCKY' || winningPrize.code === 'SPINAGAIN') {
+                    modalTitle.textContent = (winningPrize.code === 'UNLUCKY') ? "Oops! Unlucky" : "You Won Another Spin!";
+                    claimInstruction.textContent = (winningPrize.code === 'UNLUCKY') ? "Better luck next time." : "Close this pop-up and spin again!";
+                    shareButtonsContainer.style.display = 'none'; // Hide share buttons
+                    rewardCodeEl.classList.add('hidden');
+                } else {
+                    modalTitle.textContent = "Congratulations!";
+                    claimInstruction.textContent = "Share with your friends to claim your reward!";
+                    
+                    let instructionText = (winningPrize.code === 'CLAIMJIO') ? 'Click to Recharge Your Jio Number' : `Click to Claim ${winningPrize.label} via UPI`;
+                    couponCodeEl.textContent = instructionText;
+
+                    shareButtonsContainer.style.display = 'flex'; // Show share buttons
+                    rewardCodeEl.classList.add('hidden');
+                }
+                modal.style.display = 'flex';
+            }
+
+            // === NEW: FUNCTION TO HANDLE POST-SHARE ACTIONS ===
+            function handleShareAction() {
+                shareButtonsContainer.style.display = 'none'; // Hide all share buttons
+                rewardCodeEl.classList.remove('hidden'); // Show the reward claim box
+                claimInstruction.textContent = "Thank youfor sharing!";
+                rewardMessage.textContent = "Complete the final step to get your reward:";
+            }
+            
+            // === NEW: EVENT LISTENERS FOR EACH SHARE BUTTON ===
+            [whatsappBtn, facebookBtn, telegramBtn].forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const prizeWon = prizeNameEl.textContent;
+                    const pageUrl = window.location.href;
+                    const baseMessage = `🇮🇳 Wow! I just won *${prizeWon}* from the Independence Day Spin & Win! 🇮🇳 You can win too. Try your luck now:`;
+                    const encodedMessage = encodeURIComponent(`${baseMessage} ${pageUrl}`);
+                    
+                    let shareUrl;
+
+                    switch (e.currentTarget.id) {
+                        case 'whatsapp-share-btn':
+                            shareUrl = `https://wa.me/?text=${encodedMessage}`;
+                            break;
+                        case 'facebook-share-btn':
+                            // Facebook uses a 'quote' parameter for the text and 'u' for the URL
+                            shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}&quote=${encodeURIComponent(baseMessage)}`;
+                            break;
+                        case 'telegram-share-btn':
+                            shareUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodedMessage}`;
+                            break;
+                    }
+
+                    if (shareUrl) {
+                        window.open(shareUrl, '_blank');
+                    }
+
+                    handleShareAction();
+                });
+            });
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                    spinBtn.disabled = false;
+                    spinBtn.textContent = 'SPIN NOW!';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+<script type="text/javascript">
+	atOptions = {
+		'key' : '27817b48069ff9cb039d72c587c174f4',
+		'format' : 'iframe',
+		'height' : 60,
+		'width' : 468,
+		'params' : {}
+	};
+</script>
+<script type="text/javascript" src="//www.highperformanceformat.com/27817b48069ff9cb039d72c587c174f4/invoke.js"></script>
+<script type="text/javascript">
+	atOptions = {
+		'key' : '27817b48069ff9cb039d72c587c174f4',
+		'format' : 'iframe',
+		'height' : 60,
+		'width' : 468,
+		'params' : {}
+	};
+</script>
+<script type="text/javascript" src="//www.highperformanceformat.com/27817b48069ff9cb039d72c587c174f4/invoke.js"></script>
